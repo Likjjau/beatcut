@@ -11,6 +11,7 @@ It is not a general-purpose beat tracker for rubato / live recordings.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -26,6 +27,8 @@ class BeatGrid:
         """Return every n-th beat (n=1: every beat, n=4: every bar in 4/4)."""
         if n < 1:
             raise ValueError("n must be >= 1")
+        if offset < 0:
+            raise ValueError("offset must be >= 0")
         return self.beats[offset::n]
 
 
@@ -56,7 +59,12 @@ def onset_envelope(samples: np.ndarray, sr: int,
 def estimate_tempo(env: np.ndarray, hop_s: float,
                    min_bpm: float = 60.0, max_bpm: float = 200.0) -> float:
     """Autocorrelation tempo estimate in BPM."""
-    if env.max() <= 0:
+    if not (math.isfinite(min_bpm) and math.isfinite(max_bpm)
+            and 0 < min_bpm < max_bpm):
+        raise ValueError("require 0 < min_bpm < max_bpm")
+    if hop_s <= 0:
+        raise ValueError("hop_s must be > 0")
+    if len(env) == 0 or env.max() <= 0:
         raise ValueError("silent audio: no onsets found")
     env = env - env.mean()
     corr = np.correlate(env, env, mode="full")[len(env) - 1:]
@@ -98,6 +106,12 @@ def _grid_score(env: np.ndarray, hop_s: float, period: float, phase: float) -> f
 def track_beats(samples: np.ndarray, sr: int,
                 bpm: float | None = None) -> BeatGrid:
     """Detect a steady beat grid. Pass bpm to skip tempo estimation."""
+    if sr <= 0:
+        raise ValueError("sr must be > 0")
+    if len(samples) == 0:
+        raise ValueError("empty audio: no samples")
+    if bpm is not None and not (math.isfinite(bpm) and bpm > 0):
+        raise ValueError("bpm must be a positive number")
     duration = len(samples) / sr
     env, hop_s = onset_envelope(samples, sr)
     if bpm is None:
