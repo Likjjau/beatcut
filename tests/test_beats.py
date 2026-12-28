@@ -51,3 +51,15 @@ def test_every():
     assert grid.every(1) == grid.beats
     with pytest.raises(ValueError):
         grid.every(0)
+
+
+@pytest.mark.parametrize("bpm", [0, -120, float("inf"), float("nan")])
+def test_invalid_bpm_override_rejected(bpm):
+    with pytest.raises(ValueError):
+        track_beats(click_track(120), SR, bpm=bpm)
+
+
+def test_every_negative_offset_rejected():
+    grid = BeatGrid(bpm=120, beats=[0.0, 0.5, 1.0])
+    with pytest.raises(ValueError):
+        grid.every(2, offset=-1)
