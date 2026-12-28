@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "beatcut"
-version = "0.1.0"
+version = "0.2.0"
 description = "Beat-synced video cutter: detect audio beats and cut video on them (Python + ffmpeg)"
 readme = "README.md"
 license = { text = "MIT" }

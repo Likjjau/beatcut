@@ -51,13 +51,21 @@ beatcut plan --audio song.mp3 --every 4 --max-duration 35
 beatcut montage --audio song.mp3 --beats-per-clip 2 --max-duration 35 \
     -o edit.mp4 clip1.mp4 clip2.mp4 clip3.mp4
 
+# Start on the drop (16.9s) for a 35s edit / 从 drop 处开始切 35 秒
+# (--max-duration is an absolute music timestamp: 16.9 + 35 = 51.9)
+beatcut montage --audio song.mp3 --beats-per-clip 2 \
+    --start 16.9 --max-duration 51.9 -o edit.mp4 clip1.mp4 clip2.mp4
+
 # Split one long video at beat timestamps / 按拍切分单个视频
 beatcut split --audio song.mp3 --every 4 --out-dir segments/ long.mp4
 ```
 
 Options: `--bpm` overrides detected tempo (e.g. `--bpm 187` for a
 track detected at half tempo), `--width/--height` set the output
-canvas (default: first clip's size), `--max-duration` caps the edit.
+canvas (default: first clip's size, odd sizes rounded down to even),
+`--start` begins at the first cut at/after that time in the music
+(available on `plan`/`montage`/`split`), `--max-duration` is the
+absolute music timestamp to stop at.
 
 ## Library use / 作为库
 
@@ -94,6 +102,10 @@ pytest
 - Half/double-tempo detection can still happen on sparse tracks —
   use `--bpm`.
 - Montage uses hard cuts only (by design: beat edits want hard cuts).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
